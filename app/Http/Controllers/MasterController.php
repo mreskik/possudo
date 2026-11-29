@@ -168,7 +168,7 @@ class MasterController extends Controller
             // terdaftar di mr_payment_method_visit_purposes apa gak. JOIN pivot diubah dari
             // INNER jadi LEFT (kondisi visit_purpose_id dipindah ke ON, bukan WHERE lagi) +
             // ditambah OR mpm.flag_all_visit_purpose = true di WHERE -- pola sama persis
-            // flag_all_branch di apiandorder (master_service.go, LEFT JOIN
+            // flag_all_branch di sudobridge (master_service.go, LEFT JOIN
             // master_payment_method_branches + WHERE flag_all_branch=true OR mpmd.id IS NOT
             // NULL).
             $rows = DB::select("
@@ -208,7 +208,7 @@ class MasterController extends Controller
             // BUKAN dipertahankan null -- field ini semantiknya "wajib isi catatan atau enggak",
             // NULL vs false sama-sama berarti "gak wajib", jadi gak perlu FE handle 3 kemungkinan
             // (true/false/null), cukup true/false. Sama pola normalisasi yang udah dipakai sync
-            // pull APIANDORDER->sudocore2 (bun/pgx auto scan NULL jadi false buat kolom bool biasa).
+            // pull sudobridge->sudocore2 (bun/pgx auto scan NULL jadi false buat kolom bool biasa).
             foreach ($rows as $row) {
                 $row->open_cash_drawer = (bool) $row->open_cash_drawer;
                 $row->use_authorization = (bool) $row->use_authorization;
@@ -347,7 +347,7 @@ class MasterController extends Controller
     // field `setting`, bareng seluruh field Branch Detail lain). Berguna buat FE yang cuma butuh
     // refresh setting (mis. whatsapp_template_text/domain_receipt abis diubah di ERP) tanpa perlu
     // narik ulang SELURUH Branch Detail. Baca data LOKAL (mr_branch_setting, hasil sync terakhir),
-    // BUKAN hit APIANDORDER/ERP langsung -- kalau mau data terbaru dari ERP, sync dulu (lihat
+    // BUKAN hit sudobridge/ERP langsung -- kalau mau data terbaru dari ERP, sync dulu (lihat
     // SyncGroupController::syncBranchSetting()), baru panggil endpoint ini.
     //
     // Nama "Configuration" (bukan "Setting") SENGAJA dipakai di path/method -- biar gak bentrok
@@ -530,7 +530,7 @@ class MasterController extends Controller
         }
     }
 
-    // GetMemberDetail: detail member ONLINE (butuh koneksi APIANDORDER) -- beda dari
+    // GetMemberDetail: detail member ONLINE (butuh koneksi sudobridge) -- beda dari
     // GetMemberList di atas yang murni lokal (mr_member). Lihat MemberServices::GetDetail
     // buat alasan kenapa method ini punya timeout + pesan error "offline" eksplisit.
     public function GetMemberDetail($id)
@@ -551,8 +551,8 @@ class MasterController extends Controller
     }
 
     // CreateMember (2026-11-04): daftarin member BARU dari kasir, SELALU ONLINE (butuh koneksi
-    // APIANDORDER -> INSERT ke master_member ERP) -- TIDAK ada fallback simpan lokal dulu. code/
-    // name/phone_number wajib (defense in depth -- APIANDORDER juga validasi ulang 3 field ini).
+    // sudobridge -> INSERT ke master_member ERP) -- TIDAK ada fallback simpan lokal dulu. code/
+    // name/phone_number wajib (defense in depth -- sudobridge juga validasi ulang 3 field ini).
     // Lihat MemberServices::Create buat alasan kenapa method ini punya timeout + pesan error
     // "offline" eksplisit (pola sama GetMemberDetail/GetDetail di atas).
     public function CreateMember(Request $request)

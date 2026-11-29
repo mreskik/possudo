@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 // mr_notes_menu: pull dari ERP (master_notes_menu, sudocore2) -- daftar catatan siap-pilih
 // buat menu POS (mis. "Extra Pedas", "Less Sugar"). Filter branch & flag_active UDAH KELAR di
-// server (APIANDORDER, query GetMasterNotesMenu()) sebelum sampai ke sini -- makanya SENGAJA
+// server (sudobridge, query GetMasterNotesMenu()) sebelum sampai ke sini -- makanya SENGAJA
 // GAK ADA kolom flag_all_branch/flag_active/tabel _branches di POS (beda dari mr_promo yang
 // masih nyimpen field itu apa adanya walau POS gak pernah baca) -- baris yang nyampe ke POS
 // UDAH PASTI aktif & berlaku buat branch ini. Sync-nya FULL REPLACE (truncate+insert, sama

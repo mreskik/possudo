@@ -13,14 +13,14 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 // MobileOrderPullServices: logic inti buat background job `mobile-order:pull` (worker yang narik
-// mb_order paid dari sudocore2 lewat APIANDORDER, masuk ke tr_order lokal). Dipisah dari Command
+// mb_order paid dari sudocore2 lewat sudobridge, masuk ke tr_order lokal). Dipisah dari Command
 // (App\Console\Commands\PullMobileOrder) biar Command-nya tetap tipis (cuma orkestrasi loop),
 // method di sini yang beneran ngerjain -- gampang dipanggil manual/dites terpisah dari loop-nya.
 //
 // SENGAJA gak reuse OrderServices::SaveOrder()/PaymentServices::SavePayment() -- dua-duanya
 // dirancang buat dipanggil dari Request HTTP interaktif (baca bearerToken() buat cashier name,
 // throw exception buat nolak order kalau stok kurang/table invalid). Order mobile di sini
-// SUDAH DIBAYAR sebelum sampai ke POS (lihat status='paid' filter di get_pending APIANDORDER) --
+// SUDAH DIBAYAR sebelum sampai ke POS (lihat status='paid' filter di get_pending sudobridge) --
 // gak bisa "ditolak" kayak order baru yang belum bayar, jadi alurnya beda: langsung insert
 // status 'paid', gak ada tahap pending/hold, gak ada cashier/session.
 class MobileOrderPullServices
@@ -45,7 +45,7 @@ class MobileOrderPullServices
             ->get();
     }
 
-    // fetchPending: GET .../pos/mobile-order/get_pending/:branch_id ke APIANDORDER, token branch
+    // fetchPending: GET .../pos/mobile-order/get_pending/:branch_id ke sudobridge, token branch
     // yang sama dipakai buat /pos/sync/* & /pos/endday/* (lihat DayShiftServices::EndDay()).
     // Gagal fetch (network/ERP down) BUKAN exception -- balikin array kosong & dicatat log,
     // command yang manggil cukup skip cycle ini & coba lagi 10 detik kemudian (sama semangatnya
@@ -59,7 +59,7 @@ class MobileOrderPullServices
                 ->withOptions(['verify' => config('services.http_verify_ssl')])
                 ->get($endpoint . "/pos/mobile-order/get_pending/{$branchId}");
         } catch (\Throwable $e) {
-            Log::error("mobile-order:pull: gagal koneksi ke APIANDORDER (get_pending): {$e->getMessage()}");
+            Log::error("mobile-order:pull: gagal koneksi ke sudobridge (get_pending): {$e->getMessage()}");
             return [];
         }
 
@@ -71,7 +71,7 @@ class MobileOrderPullServices
         return $response->json('data') ?? [];
     }
 
-    // ackOrder: POST .../pos/mobile-order/ack/:order_number ke APIANDORDER -- WAJIB dipanggil
+    // ackOrder: POST .../pos/mobile-order/ack/:order_number ke sudobridge -- WAJIB dipanggil
     // SETELAH processOrder() sukses (bukan sebelum), biar order yang gagal di-insert lokal
     // masih nongol lagi di get_pending cycle berikutnya. Idempotent di sisi ERP (lihat
     // mobileorder_service.go Ack()), jadi gagal kirim di sini (network putus pas response balik)
@@ -85,7 +85,7 @@ class MobileOrderPullServices
                 ->withOptions(['verify' => config('services.http_verify_ssl')])
                 ->post($endpoint . "/pos/mobile-order/ack/{$orderNumber}");
         } catch (\Throwable $e) {
-            Log::error("mobile-order:pull: gagal koneksi ke APIANDORDER (ack) order {$orderNumber}: {$e->getMessage()}");
+            Log::error("mobile-order:pull: gagal koneksi ke sudobridge (ack) order {$orderNumber}: {$e->getMessage()}");
             return;
         }
 
@@ -164,7 +164,7 @@ class MobileOrderPullServices
                 // order_name: order QR (order_source='qr') isi mb_order.order_name langsung
                 // (identitas tamu, wajib diisi Create) -- order member app (order_source='mobile')
                 // mb_order.order_name SELALU NULL, jatuh ke member_name yang di-JOIN live ke
-                // master_member di APIANDORDER (get_pending), BUKAN denormalisasi ke mb_order --
+                // master_member di sudobridge (get_pending), BUKAN denormalisasi ke mb_order --
                 // selalu fresh, gak gantung POS udah sinkron member itu apa belum. 2 sumber ini
                 // gak pernah keisi bareng (migration sudocore2 210+211, 2026-09-17); string kosong
                 // cuma kalau dua-duanya kosong (member ke-hapus, dsb).
@@ -172,8 +172,8 @@ class MobileOrderPullServices
                 'customer_phone_number' => $order['customer_phone_number'] ?? null,
                 // order_source: 'mobile' (member app) atau 'qr' (QR Order, belum ada endpoint
                 // Create-nya per 2026-09-17, migration sudocore2 209) -- dibaca dari payload
-                // mb_order.order_source (get_pending APIANDORDER), fallback 'mobile' buat payload
-                // lama/APIANDORDER yang belum di-refresh (belum ngirim field ini).
+                // mb_order.order_source (get_pending sudobridge), fallback 'mobile' buat payload
+                // lama/sudobridge yang belum di-refresh (belum ngirim field ini).
                 'order_source' => $order['order_source'] ?? 'mobile',
                 'order_type' => $tableSection->type,
                 'table_section_id' => $tableSection->id,
@@ -191,7 +191,7 @@ class MobileOrderPullServices
                 'order_fee' => $order['order_fee'] ?? 0,
                 // total_service_charge: key payload 'total_service_charge' (2026-11-19, RENAME
                 // dari 'service_charge' -- mb_order.service_charge sudah di-rename jadi
-                // total_service_charge di sudomobile, APIANDORDER get_pending ikut diupdate).
+                // total_service_charge di sudomobile, sudobridge get_pending ikut diupdate).
                 'total_service_charge' => $order['total_service_charge'] ?? 0,
                 'total_item' => $totalItem,
                 'sub_total' => $order['sub_total'],
@@ -199,9 +199,9 @@ class MobileOrderPullServices
                 'total_tax' => $order['total_tax'],
                 // grand_total/rounding_amount (2026-11-20, BARU) -- sudomobile SEKARANG ikut
                 // menerapkan rounding (lihat sudomobile/backend/pricing/pricing.go,
-                // CalculateRoundingAmount()), payload get_pending APIANDORDER sudah bawa 2 field
+                // CalculateRoundingAmount()), payload get_pending sudobridge sudah bawa 2 field
                 // ini apa adanya dari mb_order. grand_total fallback ke total_billing kalau
-                // payload lama belum ngirim field ini (APIANDORDER belum di-refresh) -- BUKAN 0,
+                // payload lama belum ngirim field ini (sudobridge belum di-refresh) -- BUKAN 0,
                 // biar invarian total_billing = grand_total + rounding_amount tetap valid (0 +
                 // rounding_amount bakal salah kalau fallback-nya 0).
                 'grand_total' => $order['grand_total'] ?? $order['total_billing'],

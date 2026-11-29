@@ -1867,7 +1867,7 @@ class OrderServices
   // null) -- null kalau kebetulan gak ada shift aktif pas kejadian ini terjadi (harusnya jarang,
   // tapi jangan sampai malah gagal nyimpen audit-nya).
   // branch_id (2026-09-18, susulan audit) -- sama pola kayak tr_order/tr_dayshift, WAJIB diisi
-  // karena APIANDORDER resolve company_id dari kolom ini pas push (PushPOSRemoveItemBeforeSave()).
+  // karena sudobridge memvalidasi branch dari kolom ini pas push (PushPOSRemoveItemBeforeSave()); company_id TIDAK disimpan lagi di ERP sejak 2026-11-29, company diturunkan dari branch_id.
   // $packages opsional -- sub-item package yang ikut lenyap bareng item HEAD ini.
   public static function RecordRemoveItemBeforeSave(Request $request, int $item_conv_id, $qty, ?string $order_number = null, array $packages = []): void
   {

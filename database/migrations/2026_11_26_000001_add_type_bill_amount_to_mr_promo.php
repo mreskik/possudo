@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
 // master_promo.type_bill_amount di ERP (sudocore2 migration 357). Kolom `type` di mr_promo string biasa
 // (tanpa constraint), jadi nilai 'bill' sudah bisa tersimpan tanpa perubahan lain.
 // Default 0 supaya POS yang sync dari ERP lama (belum kirim field ini) tetap jalan.
-// WAJIB di-migrate di POS SEBELUM APIANDORDER mulai mengirim field `type_bill_amount`: model promo memakai
+// WAJIB di-migrate di POS SEBELUM sudobridge mulai mengirim field `type_bill_amount`: model promo memakai
 // $guarded = [] dan replaceRows() menyisipkan semua key apa adanya, jadi kolom yang belum ada = sync promo error.
 return new class extends Migration
 {

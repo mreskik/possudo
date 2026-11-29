@@ -20,11 +20,11 @@ use WebSocket\TimeoutException;
 //
 // Dibangun BERTAHAP, sesuai urutan yang disepakati (2026-08-26):
 //  1. [BERES] Resolve terminal worker (preflight) -- kalau gak ketemu/gak lengkap, jangan
-//     lanjut connect WS/fetch apa pun ke APIANDORDER, cukup log & retry preflight tiap 10 detik.
-//  2. [BERES] Fetch kandidat order dari APIANDORDER (MobileOrderPullServices::fetchPending()).
+//     lanjut connect WS/fetch apa pun ke sudobridge, cukup log & retry preflight tiap 10 detik.
+//  2. [BERES] Fetch kandidat order dari sudobridge (MobileOrderPullServices::fetchPending()).
 //  3. [BERES] Proses tiap order (MobileOrderPullServices::processOrder() + ackOrder()).
 //  4. [BERES] WebSocket sebagai jalur utama (bukan lagi polling timer) -- connect ke
-//     mobilenotify (APIANDORDER), begitu ada sinyal langsung tarik. Reconnect tiap 10 detik
+//     mobilenotify (sudobridge), begitu ada sinyal langsung tarik. Reconnect tiap 10 detik
 //     kalau putus. 10 detik itu SEKARANG murni reconnect backoff, BUKAN data-poll interval --
 //     selama konek, murni event-driven nunggu pesan WS (gak ada timer nge-poll data lagi).
 //
@@ -37,7 +37,7 @@ class PullMobileOrder extends Command
 {
     protected $signature = 'mobile-order:pull';
 
-    protected $description = 'Background job narik order mobile (sudomobile) yang paid ke tr_order lokal, lewat WebSocket ke APIANDORDER';
+    protected $description = 'Background job narik order mobile (sudomobile) yang paid ke tr_order lokal, lewat WebSocket ke sudobridge';
 
     private const RECONNECT_DELAY_SECONDS = 10;
 
@@ -104,7 +104,7 @@ class PullMobileOrder extends Command
         }
     }
 
-    // listenWebSocket: connect ke mobilenotify APIANDORDER, catch-up pull sekali begitu konek
+    // listenWebSocket: connect ke mobilenotify sudobridge, catch-up pull sekali begitu konek
     // (jaga-jaga ada order yang masuk pas worker ini offline), lalu blocking nunggu pesan. Balik
     // (return) ke handle() kalau koneksi bener-bener putus (bukan cuma idle timeout) -- preflight
     // dicek ulang dari awal sebelum reconnect, jaga-jaga konfigurasi terminal berubah selagi
@@ -174,7 +174,7 @@ class PullMobileOrder extends Command
                 $awaitingPong = false;
                 // Payload pesan (order_number) sengaja gak dipakai langsung -- tarik ULANG semua
                 // yang pending (fetchPending()), bukan cuma 1 order dari sinyal ini. Sinyal cuma
-                // "bangunin", bukan sumber data (lihat mobilenotify/listener.go di APIANDORDER).
+                // "bangunin", bukan sumber data (lihat mobilenotify/listener.go di sudobridge).
                 $this->pullCycle($service, $terminal, $branchToken);
             } catch (TimeoutException $e) {
                 if ($awaitingPong) {

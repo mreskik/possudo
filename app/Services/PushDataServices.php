@@ -33,7 +33,7 @@ class PushDataServices
 
   // requireBranchToken (2026-10-16): token branch SEKARANG WAJIB dikirim ke semua endpoint
   // /pos/push/* (sebelumnya TANPA otentikasi apa pun -- siapa pun yang tau URL bisa nyuntik
-  // data order/dayshift/payment palsu buat branch_id manapun, lihat APIANDORDER
+  // data order/dayshift/payment palsu buat branch_id manapun, lihat sudobridge
   // middleware.BranchTokenAuth di pushRouter). Diambil FRESH dari mr_branch tiap kali fungsi
   // push dipanggil (BUKAN disimpen sekali di constructor) -- biar kalau device baru SELESAI
   // install SAAT proses background (sync:push) lagi jalan, putaran BERIKUTNYA otomatis dapat
@@ -388,7 +388,7 @@ class PushDataServices
   }
 
   // pushDataRemoveItemBeforeSave/Package (2026-09-18): sama pola persis fungsi push di atas --
-  // endpoint terima di APIANDORDER udah ada (pushdata_handler.go PushDataPosRemoveItemBeforeSave
+  // endpoint terima di sudobridge udah ada (pushdata_handler.go PushDataPosRemoveItemBeforeSave
   // /...Package), nulis ke pos_remove_item_before_save(_package) di sudocore2 (migration 213/214).
   function pushDataRemoveItemBeforeSave()
   {
@@ -469,7 +469,7 @@ class PushDataServices
   // dari fungsi push lain di atas (bukan sync_at-based/append-only). mr_item TIDAK punya kolom
   // sync_at, dan sold out itu STATE yang naik-turun (bukan histori transaksi) -- jadi tiap klik
   // kirim SNAPSHOT PENUH item_id yang LAGI flag_soldout=true saat ini, bukan cuma yang "baru
-  // berubah". ERP (lewat APIANDORDER /pos/push/sold_out) REPLACE TOTAL baris branch ini di
+  // berubah". ERP (lewat sudobridge /pos/push/sold_out) REPLACE TOTAL baris branch ini di
   // master_item_sold_out (DELETE+INSERT) -- jadi item yang baru di-unsoldout-kan otomatis
   // kehapus dari ERP di push berikutnya, gak perlu kirim daftar "hapus" terpisah.
   //

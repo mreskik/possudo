@@ -1179,7 +1179,7 @@ class SetupServices
   }
 
   // getTableSectionPrintCategorySetting: SENGAJA tetap truncate+insert (replace), bukan
-  // upsert -- id dari APIANDORDER dibuang (lihat komentar di bawah) karena bisa kembar antar
+  // upsert -- id dari sudobridge dibuang (lihat komentar di bawah) karena bisa kembar antar
   // baris, jadi gak ada kolom unik yang aman dipakai buat dedup upsert.
   public function getTableSectionPrintCategorySetting(string $username, string $password, int $branch_id, ?string $token = null)
   {
@@ -1195,7 +1195,7 @@ class SetupServices
       Log::info($response);
 
       if ($response->json('code') == 0) {
-        // 'id' dari APIANDORDER gak dipakai — table section yang di-link ke table section
+        // 'id' dari sudobridge gak dipakai — table section yang di-link ke table section
         // lain (print_category_setting_link) bisa balikin id sumber yang sama untuk lebih
         // dari 1 table_section_id, bentrok kalau ikut di-insert (PK mr_table_section_print_category_setting
         // cuma kolom id tunggal). Biarkan MySQL auto-increment yang generate id lokal.
@@ -1217,7 +1217,7 @@ class SetupServices
   /////
 
   /**
-   * Promo rows from APIANDORDER use Go `omitempty` on nullable fields (type_percent_rate,
+   * Promo rows from sudobridge use Go `omitempty` on nullable fields (type_percent_rate,
    * type_freeitem_item_id, created_by, updated_at, updated_by) — when null, the key is missing
    * entirely instead of being `null`. Model::insert()/upsert() builds one SQL statement from the
    * column list of the first row, so rows with different key sets break with "column count
@@ -1523,7 +1523,7 @@ class SetupServices
   }
 
   // getNotesMenu* (2026-09-24): FULL REPLACE (truncate+insert), sama pola getMasterPricelist()
-  // -- filter branch & flag_active UDAH KELAR di server (APIANDORDER GetMasterNotesMenu()),
+  // -- filter branch & flag_active UDAH KELAR di server (sudobridge GetMasterNotesMenu()),
   // jadi upsert gak cocok dipakai di sini (notes menu yang dinonaktifkan/dihapus di ERP HARUS
   // ikut hilang dari POS tiap sync, bukan nyangkut selamanya). Header (getNotesMenuList) WAJIB
   // dipanggil SEBELUM child (category/sub_category/detail) -- urutan dipertahankan di

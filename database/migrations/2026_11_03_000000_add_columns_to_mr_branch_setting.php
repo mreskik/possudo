@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 // mr_branch_setting dapat 17 kolom baru (2026-11-03) -- menyamakan 1:1 ke skema ERP
 // master_branch_setting (sudocore2, backend/models/masterBranch.go), yang sebelumnya cuma ditarik
 // 2 kolom (domain_receipt/whatsapp_template_text, migration 2026_09_25_080000). Sekarang
-// get_data_branch (APIANDORDER::branchDataQuery()) ngirim SEMUA kolom master_branch_setting
+// get_data_branch (sudobridge::branchDataQuery()) ngirim SEMUA kolom master_branch_setting
 // (kecuali `id` surrogate ERP, gak perlu di sini -- branch_id tetap PK, pola yang sudah berjalan).
 // Tipe kolom disesuaikan tipe ERP: boolean utk flag_*, bigInteger utk angka, string/nullable utk
 // yang bisa NULL di ERP (rounding_mode/notification_end), decimal nullable utk

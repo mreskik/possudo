@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 // mr_item_package_detail_pricelist: mirror lokal master_item_package_detail_menu_template (ERP)
 // -- override harga sub-item package PER pricelist, dikonsumsi kalau
 // mr_item_package_detail.flag_all_menu_template = false. Field "pricelist_id" (BUKAN
-// "menu_template_id") -- APIANDORDER (sync endpoint get_item_package_detail_pricelist) yang
+// "menu_template_id") -- sudobridge (sync endpoint get_item_package_detail_pricelist) yang
 // nerjemahin nama kolomnya, biar konsisten sama penamaan yang udah dipake mr_pricelist_detail.
 //
 // Sync-nya truncate+insert (sama pola kayak mr_item_package_detail/mr_item_package_group) --

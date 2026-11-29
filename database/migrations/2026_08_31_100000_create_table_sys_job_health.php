@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 // sys_job_health: status kesehatan tiap background job (heartbeat:send, sync:push, dst),
 // 1 baris per job (upsert lewat job_name, sama pola kayak branch_heartbeat di ERP). Diisi
 // App\Services\JobHealthReporter dari dalam loop tiap command, dibaca
-// GET /api/system/jobs-health -- lihat DOKUMENTASI BACKGROUND JOB/POLA UMUM.md.
+// GET /api/system/jobs-health -- lihat documentation/sudopos/posv1-laravel/DOKUMENTASI BACKGROUND JOB/POLA UMUM.md.
 //
 // last_tick_at vs last_success_at SENGAJA dipisah -- last_tick_at nunjukin proses masih HIDUP
 // & jalan tiap putaran (walau gagal), last_success_at nunjukin putaran TERAKHIR YANG SUKSES.

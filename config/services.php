@@ -16,8 +16,8 @@ return [
 
     'server_endpoint' => env('SERVER_ENDPOINT', ''),
 
-    // payment gateway service -- terpisah dari APIANDORDER (SERVER_ENDPOINT), service Go
-    // sendiri di folder dev/payment/, defaultnya port 98 (APIANDORDER pakai 99).
+    // payment gateway service -- terpisah dari sudobridge (SERVER_ENDPOINT), service Go
+    // sendiri di folder dev/sudopayment/, defaultnya port 98 (sudobridge pakai 99).
     'payment_gateway_endpoint' => env('PAYMENT_GATEWAY_ENDPOINT', ''),
 
     // dipakai semua call Http:: ke SERVER_ENDPOINT/PAYMENT_GATEWAY_ENDPOINT (lihat withOptions

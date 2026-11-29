@@ -19,7 +19,7 @@ return new class extends Migration
         Schema::create('mb_order', function (Blueprint $table) {
             $table->string('order_number')->primary();
             // status: snapshot status mb_order REMOTE pas ke-pull -- default 'paid' (satu-satunya
-            // status yang bikin order lolos filter kandidat di APIANDORDER, lihat
+            // status yang bikin order lolos filter kandidat di sudobridge, lihat
             // MobileOrderPullServices). Kolom ini BUKAN buat nyambungin balik ke lifecycle
             // tr_order (itu urusan tr_order.status sendiri) -- murni referensi status mobile
             // pas order ini diproses.

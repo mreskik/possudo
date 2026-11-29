@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Schema;
 // Sesuaikan bareng migration serupa di sudocore2 (pos_order) kalau sudah waktunya -- 2 sisi
 // WAJIB selaras karena pos_order ERP diisi lewat sync push dari tabel ini (generic, ambil semua
 // kolom model apa adanya -- kalau kolom ketinggalan di salah satu sisi Go/PHP, data ke-drop
-// diam-diam, lihat DOKUMENTASI API/SYNC/SYNC PUSH.md).
+// diam-diam, lihat documentation/sudopos/posv1-laravel/DOKUMENTASI API/SYNC (lama)/SYNC PUSH.md).
 return new class extends Migration
 {
     public function up(): void

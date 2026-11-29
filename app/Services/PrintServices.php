@@ -1428,7 +1428,7 @@ class PrintServices
   // doang -- dipakai BARENG sama PrintTopup() (server-side ESC/POS) dan
   // KioskController::GetTopupPrintData() (varian JSON buat flag_printer_frontend=true), pola sama
   // persis PrintServices::ResolveFlagInclusiveTax()/GetTaxBreakdownByType() yang direuse
-  // GetPrintData() buat struk order. Data topup ditarik LIVE dari APIANDORDER (CheckTopupStatus,
+  // GetPrintData() buat struk order. Data topup ditarik LIVE dari sudobridge (CheckTopupStatus,
   // stateless, Laravel gak nyimpen ulang) -- payment_method_name doang yang diresolve lokal dari
   // mr_payment_method. Return null kalau topup belum "paid" (belum ada struk buat itu).
   public static function ResolveTopupPrintData(string $reference_number): ?array
@@ -1517,7 +1517,7 @@ class PrintServices
       $print->text("Payment Method: " . $topupData['payment_method_name'] . "\n");
       $print->text(self::separator("-", $charPerLine));
 
-      // Previous Balance dihitung (balance_after - amount) -- APIANDORDER cuma ngirim
+      // Previous Balance dihitung (balance_after - amount) -- sudobridge cuma ngirim
       // balance_after, gak ada field balance_before di response check-status.
       $topUpAmount = (float) $topupData['amount'];
       $currentBalance = (float) $topupData['balance_after'];

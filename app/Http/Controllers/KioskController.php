@@ -73,7 +73,7 @@ class KioskController extends Controller
     // SetupServices::getMasterImageKiosk()).
     //
     // TANPA JOIN ke mr_image (2026-09-04, dicabut) -- filter is_active/flag_all_branches udah
-    // dilakuin di ERP (APIANDORDER MasterService::GetMasterImageKiosk()) SEBELUM data dikirim ke
+    // dilakuin di ERP (sudobridge MasterService::GetMasterImageKiosk()) SEBELUM data dikirim ke
     // POS, jadi apapun yang ada di mr_image_kiosk lokal udah pasti campaign yang aktif+berlaku
     // buat branch ini -- gak perlu re-filter lokal. JOIN ke mr_image sebelumnya malah BUG: gak
     // ada satupun sync function yang ngisi tabel mr_image lokal, jadi campaign baru/valid bisa
@@ -564,7 +564,7 @@ class KioskController extends Controller
         }
     }
 
-    // RequestPayment: minta QR/dst ke payment gateway (APIANDORDER -> Midtrans) buat 1 order.
+    // RequestPayment: minta QR/dst ke payment gateway (sudobridge -> Midtrans) buat 1 order.
     // Wajib payment_method_id yang punya payment_gateway_code keisi (sama kayak filter di
     // GetPaymentMethodList()) -- kalau kosong/null, ditolak "payment method tidak didukung".
     public function RequestPayment(Request $request)
@@ -656,7 +656,7 @@ class KioskController extends Controller
     // buat order: skip kalau flag_printer_frontend=true, device kiosk sendiri yang render/print
     // browser). Endpoint ini di-poll berkali-kali sampai paid, jadi WAJIB dedupe (tr_member_topup_print_log)
     // biar gak nyetak dobel tiap polling lanjut abis kebayar. Data struk (amount/member_name/
-    // payment_gateway_code/paid_at/terminal_id) ditarik LIVE dari response APIANDORDER (stateless,
+    // payment_gateway_code/paid_at/terminal_id) ditarik LIVE dari response sudobridge (stateless,
     // Laravel gak nyimpen ulang data topup apapun) -- payment_method_name doang yang diresolve
     // lokal dari mr_payment_method (sama arah kebalikan resolusi payment_gateway_code di TopupBalance()).
     public function CheckTopupStatus(Request $request, string $reference_number)

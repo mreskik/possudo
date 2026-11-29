@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-// description: sync dari master_item.item_description (ERP) -- ditarik APIANDORDER
+// description: sync dari master_item.item_description (ERP) -- ditarik sudobridge
 // (MasterService.GetItem(), COALESCE ke '') + upsertRows() generic (SetupServices::getMasterItem()),
 // gak butuh kode tambahan di situ selama nama kolomnya cocok ('description', bukan
 // 'item_description' -- ngikutin konvensi mr_item yang gak pakai prefix 'item_', sama kayak

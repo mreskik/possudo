@@ -129,7 +129,7 @@ return [
         // 'daily' (BUKAN 'single') -- file baru per tanggal (jobs-2026-08-31.log, dst) + otomatis
         // hapus file yang lebih tua dari LOG_JOBS_RETENTION_DAYS, semua dikerjain proses PHP
         // sendiri (Monolog) pas nulis, GAK ada resiko lock-conflict kayak coba nge-truncate file
-        // yang lagi dipegang proses lain (lihat DOKUMENTASI BACKGROUND JOB/POLA UMUM.md).
+        // yang lagi dipegang proses lain (lihat documentation/sudopos/posv1-laravel/DOKUMENTASI BACKGROUND JOB/POLA UMUM.md).
         'jobs' => [
             'driver' => 'daily',
             'path' => storage_path('logs/jobs.log'),

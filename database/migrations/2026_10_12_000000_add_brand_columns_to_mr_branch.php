@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 // mr_branch dapat 4 kolom baru terkait brand (2026-10-12) -- brand_id (referensi/identitas,
 // NULLABLE karena branch bisa aja belum di-assign brand) + brand_color/primary_color/
 // secondary_color (3 warna brand, migration sudocore2 263). Ditarik via sync_pull/get_data_branch
-// (APIANDORDER::GetDataBranch(), LEFT JOIN master_brand -- branch tanpa brand_id tetap ke-pull,
+// (sudobridge::GetDataBranch(), LEFT JOIN master_brand -- branch tanpa brand_id tetap ke-pull,
 // field2 brand doang yang kosong). brand_code/brand_name UDAH ADA duluan (migration awal),
 // bukan bagian perubahan ini.
 return new class extends Migration

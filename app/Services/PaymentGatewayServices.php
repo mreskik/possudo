@@ -19,7 +19,7 @@ class PaymentGatewayServices
 
   // RequestPayment: validasi payment_method_id dulu (harus punya payment_gateway_code keisi,
   // sama kayak filter di KioskController::GetPaymentMethodList()) sebelum minta QR ke service
-  // payment gateway (terpisah dari APIANDORDER, lihat dev/payment/).
+  // payment gateway (terpisah dari sudobridge, lihat dev/sudopayment/).
   //
   // $amount OPSIONAL -- null (default, dipakai Kiosk yang selalu bayar penuh) berarti dihitung
   // dari tr_order.total_billing (server-side, sama kayak sebelumnya). Diisi eksplisit dipakai

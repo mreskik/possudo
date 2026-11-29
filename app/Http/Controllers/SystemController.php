@@ -30,7 +30,7 @@ class SystemController extends Controller
 
     // JobsHealth: baca sys_job_health (diisi App\Services\JobHealthReporter dari dalam loop
     // tiap background job), balikin status per job + overall_status. Lihat
-    // DOKUMENTASI BACKGROUND JOB/POLA UMUM.md buat konteks lengkapnya.
+    // documentation/sudopos/posv1-laravel/DOKUMENTASI BACKGROUND JOB/POLA UMUM.md buat konteks lengkapnya.
     public function JobsHealth(Request $request)
     {
         try {

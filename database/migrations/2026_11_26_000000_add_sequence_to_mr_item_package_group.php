@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
 // "Addon") di dalam 1 package, 1:1 dengan master_item_package_group.sequence di ERP (sudocore2
 // migration 356). Dibaca ORDER BY sequence, id (nilai kembar jatuh ke id). Default 0 supaya POS
 // yang sync dari ERP lama (belum kirim sequence) tetap jalan, urutannya jatuh ke id.
-// WAJIB di-migrate di POS SEBELUM APIANDORDER/ERP mulai mengirim field `sequence`.
+// WAJIB di-migrate di POS SEBELUM sudobridge/ERP mulai mengirim field `sequence`.
 return new class extends Migration
 {
     public function up(): void

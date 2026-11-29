@@ -14,11 +14,11 @@ class MemberServices
     $this->endpoint = config('services.server_endpoint', '');
   }
 
-  // CheckByPhone: live lookup ke ERP (APIANDORDER -> Postgres langsung), BUKAN baca dari cache
+  // CheckByPhone: live lookup ke ERP (sudobridge -> Postgres langsung), BUKAN baca dari cache
   // sync lokal (mr_member) -- dipakai Kiosk buat cek nomor HP yang baru diketik customer emang
   // udah kedaftar member apa belum, butuh data paling update. Token branch yang sama dipakai
   // buat auth /pos/sync/* & /pos/endday/* diteruskan lagi ke sini (middleware.BranchTokenAuth
-  // di APIANDORDER validasi ulang, lihat backend/modules/apipos/member).
+  // di sudobridge validasi ulang, lihat backend/modules/apipos/member).
   public function CheckByPhone(string $phone_number): ?array
   {
     $branch = BranchModel::first();
@@ -40,10 +40,10 @@ class MemberServices
 
   // GetDetail: detail member online (birthday, join date, note, point, tier/level loyalty,
   // last visit branch+waktu, best 5 menu, order terakhir) -- dipanggil dari halaman Member Detail
-  // POS, SELALU live ke APIANDORDER (bukan dari mr_member lokal yang cuma simpan field dasar).
+  // POS, SELALU live ke sudobridge (bukan dari mr_member lokal yang cuma simpan field dasar).
   // BEDA dari CheckByPhone/method lain di file ini: method ini SENGAJA pakai timeout eksplisit
   // (connectTimeout 5s, timeout 15s -- angka sama pola SetupServices.php) + catch khusus
-  // ConnectionException, supaya kalau APIANDORDER/jaringan gak bisa dihubungi, pesan yang nyampe
+  // ConnectionException, supaya kalau sudobridge/jaringan gak bisa dihubungi, pesan yang nyampe
   // ke FE jelas "POS sedang offline" -- bukan bocoran pesan cURL mentah kayak method2 lama
   // (yang gak ada penanganan khusus ini, lihat catatan di MEMBER.md).
   public function GetDetail(int $memberId): ?array
@@ -71,7 +71,7 @@ class MemberServices
   }
 
   // Create: daftarin member BARU langsung dari kasir POS -- SELALU online (langsung ke
-  // APIANDORDER -> INSERT ke master_member ERP), SENGAJA TIDAK ada fallback simpan-lokal-dulu
+  // sudobridge -> INSERT ke master_member ERP), SENGAJA TIDAK ada fallback simpan-lokal-dulu
   // (mr_member cuma cache hasil sync, bukan sumber kebenaran) -- kalau offline/timeout, kasir
   // HARUS tahu gagal, bukan keliatan "berhasil" padahal data cuma numpuk lokal nunggu sync.
   // Pola timeout+ConnectionException SAMA PERSIS GetDetail() di atas (lihat catatan di situ).

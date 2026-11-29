@@ -8,7 +8,7 @@ use Monolog\Formatter\LineFormatter;
 // entry log jadi 1 baris utuh (allowInlineLineBreaks=false, includeStacktraces=false) -- default
 // Laravel bisa multi-line kalau ada stack trace/context kompleks, bikin susah di-grep/tail buat
 // nyari 1 kejadian spesifik. Dipakai khusus buat log background job (App\Console\Commands),
-// lihat DOKUMENTASI BACKGROUND JOB/POLA UMUM.md.
+// lihat documentation/sudopos/posv1-laravel/DOKUMENTASI BACKGROUND JOB/POLA UMUM.md.
 class SingleLineFormatter
 {
     public function __invoke($logger): void

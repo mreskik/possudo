@@ -386,7 +386,7 @@ class DayShiftServices
 
     // 4. JURNAL -- CUMA di-hit kalau semua push di atas sukses. Token branch yang sama dipakai
     // buat auth /pos/sync/*, sekarang wajib juga buat /pos/endday/* (lihat
-    // middleware.BranchTokenAuth di APIANDORDER dan midleware.BranchTokenAuth di sudocore2,
+    // middleware.BranchTokenAuth di sudobridge dan midleware.BranchTokenAuth di sudocore2,
     // keduanya validasi token yang sama).
     if (!$pushFailed) {
       $branch = BranchModel::first();

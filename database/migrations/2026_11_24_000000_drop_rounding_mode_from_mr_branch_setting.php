@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Schema;
 // Sinkronisasi: SetupServices::getDatabranch() (dipakai wizard setup + SyncGroupController::
 // syncBranchSetting()) satu-satunya yang menulis mr_branch_setting, dan sudah tidak memetakan
 // 'rounding_mode' -- WAJIB ikut dirilis bareng migration ini, kalau tidak create() akan error
-// "Unknown column 'rounding_mode'" begitu kolom lokalnya hilang. APIANDORDER juga sudah tidak
+// "Unknown column 'rounding_mode'" begitu kolom lokalnya hilang. sudobridge juga sudah tidak
 // mengirim key "RoundingMode" (POS versi lama yang belum update tetap aman: nilainya null dan
 // kolom lokalnya masih ada).
 //

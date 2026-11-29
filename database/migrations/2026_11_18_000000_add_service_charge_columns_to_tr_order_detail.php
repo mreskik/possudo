@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 // tr_order_detail & tr_order_detail_package (2026-11-18), SAMA PERSIS pola kolom
 // tax_id/tax_rate/tax_amount yang udah ada (bigint nullable, decimal(10,2) default 0,
 // decimal(20,2) default 0). Sumber: MenuServices::GetMasterMenuList() sudah resolve
-// serviceChargeId/serviceChargeRate per item/sub-item (lihat DOKUMENTASI API/POS/POS/MASTER/
+// serviceChargeId/serviceChargeRate per item/sub-item (lihat documentation/sudopos/posv1-laravel/DOKUMENTASI API/POS/POS/MASTER/
 // MENU LIST.md) -- field ini sekarang perlu disimpan juga pas SaveOrder(), bukan cuma
 // dibaca dari menu list. service_charge_amount TIDAK ADA di menu list (baru dihitung pas
 // order disimpan, sama kayak tax_amount) -- dihitung FE, dikirim di body SaveOrder() per

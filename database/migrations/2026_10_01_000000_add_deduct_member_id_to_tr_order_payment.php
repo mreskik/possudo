@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Schema;
 //
 // pushDataOrderPayment() (PushDataServices.php) ambil SEMUA kolom model generic (TrOrderPaymentModel::get()),
 // jadi kolom ini OTOMATIS ikut ke-push apa adanya -- gak perlu ubah PushDataServices.php. Yang
-// WAJIB disesuaikan manual di sisi penerima: APIANDORDER pushdata_model.go (PosOrderPaymentModel,
+// WAJIB disesuaikan manual di sisi penerima: sudobridge pushdata_model.go (PosOrderPaymentModel,
 // field eksplisit, field yang gak dikenal di-drop diam-diam).
 return new class extends Migration
 {

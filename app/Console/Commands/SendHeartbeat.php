@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Log;
 
 // SendHeartbeat: "kabarin ERP kalau branch ini masih hidup & lagi buka" -- dipakai sudomobile
 // buat barrier keras nolak order kalau branch-nya offline (belum dibangun, lihat
-// APIANDORDER/backend/modules/apipos/heartbeat/heartbeat_handler.go).
+// sudobridge/backend/modules/apipos/heartbeat/heartbeat_handler.go).
 //
 // SENGAJA jadi command SENDIRI (bukan numpang ke mobile-order:pull) walau keduanya sama-sama
 // "background job POS", disepakati 2026-08-27 -- heartbeat dipakai buat NGE-BLOCK order
@@ -29,7 +29,7 @@ class SendHeartbeat extends Command
 {
     protected $signature = 'heartbeat:send';
 
-    protected $description = 'Kirim heartbeat branch ke ERP (lewat APIANDORDER) tiap 5 detik, kalau dayshift lagi kebuka';
+    protected $description = 'Kirim heartbeat branch ke ERP (lewat sudobridge) tiap 5 detik, kalau dayshift lagi kebuka';
 
     private const INTERVAL_SECONDS = 5;
 
@@ -72,8 +72,8 @@ class SendHeartbeat extends Command
                 ->withOptions(['verify' => config('services.http_verify_ssl')])
                 ->post(env('SERVER_ENDPOINT') . "/pos/heartbeat/{$branch->id}");
         } catch (\Throwable $e) {
-            Log::channel('jobs')->error("heartbeat:send: gagal koneksi ke APIANDORDER: {$e->getMessage()}");
-            JobHealthReporter::failed('heartbeat:send', "gagal koneksi ke APIANDORDER: {$e->getMessage()}");
+            Log::channel('jobs')->error("heartbeat:send: gagal koneksi ke sudobridge: {$e->getMessage()}");
+            JobHealthReporter::failed('heartbeat:send', "gagal koneksi ke sudobridge: {$e->getMessage()}");
             $this->error("Gagal koneksi: {$e->getMessage()}");
             return;
         }
