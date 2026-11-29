@@ -1,1 +1,8 @@
 DOKUMENTASI BACKGROUND JOB/
+
+# environment (berisi rahasia) -- JANGAN di-commit; contohnya ada di .env.example
+.env
+.env.*
+!.env.example
+!.env.*.example
+tmp/
