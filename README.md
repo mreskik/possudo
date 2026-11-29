@@ -1,59 +1,113 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# posv1-laravel (sudopos)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Backend **POS kasir** SUDO. Aplikasi ini berjalan **lokal di komputer kasir** tiap cabang: menyediakan API untuk
+frontend POS/Kiosk, menyimpan transaksi di database lokal, mencetak struk ke printer, lalu **menyinkronkan**
+datanya dengan ERP lewat `sudobridge`. Kasir tetap bisa berjualan walau internet putus; data dikirim begitu
+koneksi kembali.
 
-## About Laravel
+## Arsitektur singkat
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
-
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```
+Browser kasir (frontend POS / Kiosk)
+        │  HTTP
+        ▼
+posv1-laravel (Apache + PHP, lokal)  ──►  MySQL/MariaDB lokal (mr_* master, tr_* transaksi)
+        │                │
+        │                └──►  sudopayment  (QRIS / payment gateway)
+        ▼
+sudobridge  ◄──►  DB ERP (sudocore2)  ◄──  sudomobile (order dari aplikasi mobile)
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+- **Setup pertama kali:** wizard memilih cabang dengan akun ERP, lalu menarik data master (menu, harga, pajak,
+  metode bayar, dst) dan menyimpannya ke tabel `mr_*` lokal.
+- **Push ke ERP:** dayshift, order, dan pembayaran lokal dikirim berkala ke ERP (`sync:push`).
+- **Pull order mobile:** order dari sudomobile yang sudah dibayar ditarik ke `tr_order` lokal lewat WebSocket
+  ke `sudobridge` (`mobile-order:pull`).
 
-## Contributing
+## Teknologi
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+PHP `^8.3` · Laravel 13 · MySQL/MariaDB · `mike42/escpos-php` (cetak ESC/POS ke printer Windows) ·
+`textalk/websocket` · Windows Service via NSSM · Apache.
 
-## Code of Conduct
+## Struktur folder
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Folder | Isi |
+|---|---|
+| `app/Http/Controllers` | Pintu API: auth, setup, order, payment, dayshift, kiosk, sync, dll |
+| `app/Services` | Logika bisnis (order, pembayaran, cetak, sinkronisasi, pull order mobile) |
+| `app/Console/Commands` | Perintah Artisan untuk background job (lihat di bawah) |
+| `app/Models` | Model tabel lokal |
+| `routes/api.php` | Semua endpoint API (`/api/...`) |
+| `routes/web.php` | Menyajikan frontend: `/` → `public/pos`, `/kiosk` → `public/kiosk` |
+| `database/migrations` | Skema database lokal |
+| `public/pos`, `public/kiosk` | Hasil build frontend POS dan Kiosk |
+| `public/poslama` | Build POS versi lama |
+| `deploy/nssm` | Skrip pasang/lepas background job sebagai Windows Service |
 
-## Security Vulnerabilities
+Kode sumber frontend POS ada di project terpisah `sudopos/posv1-vue`.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Menjalankan untuk pengembangan
 
-## License
+```bash
+composer install
+cp .env.example .env          # lalu isi nilainya (lihat bagian Konfigurasi)
+php artisan key:generate
+php artisan migrate
+php artisan serve             # atau lewat Apache
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-"# possudo" 
+Prasyarat: PHP 8.3+, Composer, MySQL/MariaDB. `vendor/` ikut di-commit karena kasir tidak menjalankan
+`composer install` saat update.
+
+## Konfigurasi (`.env`)
+
+`.env` berisi rahasia dan **tidak boleh di-commit**. Salin dari `.env.example`, isi nilainya sendiri.
+
+| Kunci | Fungsi |
+|---|---|
+| `SERVER_ENDPOINT` | Alamat `sudobridge` (setup, sync, push, pull) |
+| `PAYMENT_GATEWAY_ENDPOINT` | Alamat `sudopayment` (QRIS) |
+| `SYNC_PUSH_INTERVAL_SECONDS` | Jeda push data ke ERP |
+| `HTTP_VERIFY_SSL` | Verifikasi sertifikat SSL saat memanggil server |
+| `DB_*` | Koneksi database lokal |
+| `APP_VERSION`, `APP_RELEASE_DATE` | Versi yang ditampilkan POS dan dikirim ke ERP (`X-App-Version`) |
+
+Sisanya adalah kunci bawaan Laravel (log, session, cache, mail).
+
+## Background job
+
+Empat proses berjalan terus sebagai Windows Service:
+
+| Service | Perintah Artisan | Fungsi |
+|---|---|---|
+| `POS-SendHeartbeat` | `heartbeat:send` | Kirim denyut branch ke ERP tiap 5 detik saat dayshift terbuka |
+| `POS-PullMobileOrder` | `mobile-order:pull` | Tarik order mobile yang sudah dibayar ke `tr_order` lokal |
+| `POS-KioskCheckPendingPayment` | `kiosk:check-pending-payment` | Cek status pembayaran order Kiosk/POS yang masih pending, tiap 1 menit |
+| `POS-SyncPush` | `sync:push` | Push dayshift, order, dan pembayaran lokal ke ERP |
+
+Pasang atau lepas (jalankan PowerShell **sebagai Administrator**):
+
+```powershell
+cd deploy\nssm
+.\install-services.ps1 -PhpPath "C:\xampp\php\php.exe"   # idempotent, aman diulang
+.\uninstall-services.ps1
+```
+
+Perlu `nssm.exe` (sudah ada di `deploy/nssm`). Status kesehatan tiap job dicatat di tabel `sys_job_health`.
+
+## Update dan rilis
+
+- Update di kasir dilakukan oleh **`posUpdater`**: hentikan service → unduh zip rilis → ganti folder →
+  kembalikan `.env`, `storage/app`, dan `public/img` → `php artisan migrate --force` → nyalakan service.
+- Zip diambil dari **GitHub Release** repo ini: lampirkan berkas bernama persis **`posv1-laravel.zip`** ke rilis
+  terbaru (isi: source lengkap termasuk `vendor/` dan build frontend, **tanpa** `.env`).
+- Karena `.env` kasir dipertahankan saat update, `APP_VERSION` di `.env` tidak ikut berubah otomatis.
+
+## Dokumentasi
+
+Dokumentasi API dan background job ada di repo terpisah **`documentation`**:
+
+- `documentation/sudopos/posv1-laravel/DOKUMENTASI API/` — setup, master, POS/order/payment, Kiosk, sync.
+- `documentation/sudopos/posv1-laravel/DOKUMENTASI BACKGROUND JOB/` — tiap job dan pola umumnya.
+
+Daftar endpoint terkini bisa dibuat dengan `php artisan route:list --path=api`.
