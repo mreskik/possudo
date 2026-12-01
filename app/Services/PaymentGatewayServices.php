@@ -17,6 +17,36 @@ class PaymentGatewayServices
     $this->endpoint = config('services.payment_gateway_endpoint', '');
   }
 
+  // TenantPrefix (2026-12-01): kode tenant dari awalan token cabang POS ("<kode>-<64 hex>", diterbitkan sudobridge saat setup), HURUF BESAR.
+  // order_id yang dikirim ke service payment WAJIB diawali kode ini: Midtrans satu akun hanya punya satu URL notifikasi, jadi service payment
+  // menentukan tenant dari 4 karakter pertama order_id (dan menolak order_id yang awalannya bukan tenant token). Gagal tertutup: token kosong atau
+  // tanpa awalan tenant yang valid (mis. token lama sebelum multi-tenant) -> exception, POS harus setup ulang.
+  public static function TenantPrefix(?string $token): string
+  {
+    $token = (string) $token;
+    $code = strtolower(strstr($token, '-', true) ?: '');
+    if (!preg_match('/^[a-z][a-z0-9]{3}$/', $code)) {
+      throw new \Exception('token cabang tidak punya awalan tenant yang valid, POS perlu setup ulang');
+    }
+    return strtoupper($code);
+  }
+
+  // Token cabang POS lokal (mr_branch.token). Semua panggilan ke service payment WAJIB membawanya (Authorization: Bearer): tanpa token service payment
+  // menjawab 401, dan dari token itulah tenant dan cabang ditentukan.
+  private function branchToken(): string
+  {
+    $branch = BranchModel::first();
+    if (!$branch || empty($branch->token)) {
+      throw new \Exception('branch/token lokal belum ke-setup');
+    }
+    return (string) $branch->token;
+  }
+
+  private function gatewayHttp(): \Illuminate\Http\Client\PendingRequest
+  {
+    return Http::withOptions(['verify' => config('services.http_verify_ssl')])->withToken($this->branchToken());
+  }
+
   // RequestPayment: validasi payment_method_id dulu (harus punya payment_gateway_code keisi,
   // sama kayak filter di KioskController::GetPaymentMethodList()) sebelum minta QR ke service
   // payment gateway (terpisah dari sudobridge, lihat dev/sudopayment/).
@@ -82,7 +112,10 @@ class PaymentGatewayServices
     // order_id attempt pertama = order_number apa adanya, retry ke-2/3/dst kena suffix --
     // order_id itu PK di payment_gateway (service payment), gak boleh dipakai ulang.
     $attemptCount = KioskPaymentRequestModel::where('order_number', $order_number)->count();
-    $orderId = $attemptCount === 0 ? $order_number : $order_number . '-' . ($attemptCount + 1);
+    // Diawali kode tenant (huruf besar) supaya service payment/Midtrans bisa menentukan tenant dari order_id. order_number lokal TIDAK berubah (struk dan
+    // sync ke ERP tetap memakai nomor aslinya); awalan hanya ada di order_id gateway, yang tersimpan di tr_kiosk_payment_request.order_id.
+    $baseOrderId = self::TenantPrefix($this->branchToken()) . $order_number;
+    $orderId = $attemptCount === 0 ? $baseOrderId : $baseOrderId . '-' . ($attemptCount + 1);
 
     $requestRow = KioskPaymentRequestModel::create([
       'order_id' => $orderId,
@@ -96,7 +129,7 @@ class PaymentGatewayServices
     // nanti nyusul rutenya kalau providernya udah dibikin. company_id SENGAJA gak dikirim --
     // service payment resolve sendiri dari branch_id (lihat catatan di CreateQrisPayment),
     // company_id lokal POS bisa aja basi/gak akurat.
-    $response = Http::withOptions(['verify' => config('services.http_verify_ssl')])->post($this->endpoint . '/payment-gateway/qris', [
+    $response = $this->gatewayHttp()->post($this->endpoint . '/payment-gateway/qris', [
       'order_id' => $orderId,
       'payment_gateway_code' => $paymentMethod->payment_gateway_code,
       'amount' => $amount,
@@ -156,7 +189,7 @@ class PaymentGatewayServices
       throw new \Exception('no payment request has ever been made for this order');
     }
 
-    $response = Http::withOptions(['verify' => config('services.http_verify_ssl')])->get($this->endpoint . '/payment-gateway/' . $attempt->order_id);
+    $response = $this->gatewayHttp()->get($this->endpoint . '/payment-gateway/' . $attempt->order_id);
     if ($response->json('code') !== 0) {
       throw new \Exception($response->json('message'));
     }
@@ -258,7 +291,7 @@ class PaymentGatewayServices
       return ['cancelled' => false, 'settled' => false];
     }
 
-    $response = Http::withOptions(['verify' => config('services.http_verify_ssl')])->get($this->endpoint . '/payment-gateway/' . $pendingAttempt->order_id);
+    $response = $this->gatewayHttp()->get($this->endpoint . '/payment-gateway/' . $pendingAttempt->order_id);
     $liveStatus = $response->json('code') === 0 ? $response->json('data.status') : null;
 
     if ($liveStatus === 'settlement') {
@@ -294,7 +327,7 @@ class PaymentGatewayServices
   private function cancelAttempt(KioskPaymentRequestModel $attempt): void
   {
     try {
-      Http::withOptions(['verify' => config('services.http_verify_ssl')])->post($this->endpoint . '/payment-gateway/' . $attempt->order_id . '/cancel');
+      $this->gatewayHttp()->post($this->endpoint . '/payment-gateway/' . $attempt->order_id . '/cancel');
     } catch (\Throwable) {
       // network/timeout dkk -- diabaikan, lihat catatan di atas.
     }
