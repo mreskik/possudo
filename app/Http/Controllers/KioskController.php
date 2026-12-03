@@ -1197,7 +1197,7 @@ class KioskController extends Controller
                     'discount_amount' => $calc['discount_amount'],
                     'net_price' => $calc['net_price'],
                     'dpp' => $calc['dpp'],
-                    'total' => $qty * $calc['total'],
+                    'total' => $calc['total'], // per satuan, sama dengan OrderServices::SaveOrder()
                     'notes' => $item['notes'] ?? null,
                     'batch' => 1,
                 ];
@@ -1226,7 +1226,7 @@ class KioskController extends Controller
                         'discount_amount' => $pkgCalc['discount_amount'],
                         'net_price' => $pkgCalc['net_price'],
                         'dpp' => $pkgCalc['dpp'],
-                        'total' => $qty * $pkgQty * $pkgCalc['total'],
+                        'total' => $pkgCalc['total'], // per satuan
                         'notes' => $pkg['notes'] ?? null,
                     ];
                 }

@@ -1362,6 +1362,8 @@ class DayShiftServices
       $sales_by_category = [];
       if (count($list_ordernumber->paid) > 0) {
 
+        // sales_by_menu: qty package = qty menu x qty package (tersimpan per porsi); kolom total per satuan,
+        // jadi dikali qty (2026-12-03).
         $sales_by_menu = DB::select("
       SELECT
         gabungan.menu_name,
@@ -1382,7 +1384,7 @@ class DayShiftServices
           ( tod.tax_type = 'vat', tod.tax_amount * tod.qty, 0 ) AS vat_amount,
         IF
           ( tod.tax_type = 'pb1', tod.tax_amount * tod.qty, 0 ) AS pb1_amount,
-          tod.total AS grand_total 
+          tod.total * tod.qty AS grand_total 
         FROM
           tr_order_detail tod
           JOIN mr_item_conv mic ON mic.id = tod.menu_id
@@ -1392,16 +1394,17 @@ class DayShiftServices
           AND tod.cancel_at IS NULL UNION ALL
         SELECT
           mi.NAME AS menu_name,
-          tod.qty,
-          ( (CASE WHEN tod.flag_inclusive_tax = 1 THEN tod.price_pos / (1 + tod.tax_rate/100) ELSE tod.price_pos END) * tod.qty ) AS sub_total,
-          ( tod.discount_amount * tod.qty ) AS discount_amount,
+          (head.qty * tod.qty) AS qty,
+          ( (CASE WHEN tod.flag_inclusive_tax = 1 THEN tod.price_pos / (1 + tod.tax_rate/100) ELSE tod.price_pos END) * (head.qty * tod.qty) ) AS sub_total,
+          ( tod.discount_amount * (head.qty * tod.qty) ) AS discount_amount,
         IF
-          ( tod.tax_type = 'vat', tod.tax_amount * tod.qty, 0 ) AS vat_amount,
+          ( tod.tax_type = 'vat', tod.tax_amount * (head.qty * tod.qty), 0 ) AS vat_amount,
         IF
-          ( tod.tax_type = 'pb1', tod.tax_amount * tod.qty, 0 ) AS pb1_amount,
-          tod.total AS grand_total 
+          ( tod.tax_type = 'pb1', tod.tax_amount * (head.qty * tod.qty), 0 ) AS pb1_amount,
+          tod.total * (head.qty * tod.qty) AS grand_total 
         FROM
           tr_order_detail_package tod
+          JOIN tr_order_detail head ON head.ulid = tod.tr_order_detail_ulid
           JOIN mr_item_conv mic ON mic.id = tod.menu_id
           JOIN mr_item mi ON mi.id = mic.item_id 
         WHERE
@@ -2135,6 +2138,8 @@ class DayShiftServices
       $sales_by_category_item = [];
       if (count($list_ordernumber->paid) > 0) {
 
+        // sales_by_menu: qty package = qty menu x qty package (tersimpan per porsi); kolom total per satuan,
+        // jadi dikali qty (2026-12-03).
         $sales_by_menu = DB::select("
       SELECT
         gabungan.menu_name,
@@ -2155,7 +2160,7 @@ class DayShiftServices
           ( tod.tax_type = 'vat', tod.tax_amount * tod.qty, 0 ) AS vat_amount,
         IF
           ( tod.tax_type = 'pb1', tod.tax_amount * tod.qty, 0 ) AS pb1_amount,
-          tod.total AS grand_total 
+          tod.total * tod.qty AS grand_total 
         FROM
           tr_order_detail tod
           JOIN mr_item_conv mic ON mic.id = tod.menu_id
@@ -2165,16 +2170,17 @@ class DayShiftServices
           AND tod.cancel_at IS NULL UNION ALL
         SELECT
           mi.NAME AS menu_name,
-          tod.qty,
-          ( (CASE WHEN tod.flag_inclusive_tax = 1 THEN tod.price_pos / (1 + tod.tax_rate/100) ELSE tod.price_pos END) * tod.qty ) AS sub_total,
-          ( tod.discount_amount * tod.qty ) AS discount_amount,
+          (head.qty * tod.qty) AS qty,
+          ( (CASE WHEN tod.flag_inclusive_tax = 1 THEN tod.price_pos / (1 + tod.tax_rate/100) ELSE tod.price_pos END) * (head.qty * tod.qty) ) AS sub_total,
+          ( tod.discount_amount * (head.qty * tod.qty) ) AS discount_amount,
         IF
-          ( tod.tax_type = 'vat', tod.tax_amount * tod.qty, 0 ) AS vat_amount,
+          ( tod.tax_type = 'vat', tod.tax_amount * (head.qty * tod.qty), 0 ) AS vat_amount,
         IF
-          ( tod.tax_type = 'pb1', tod.tax_amount * tod.qty, 0 ) AS pb1_amount,
-          tod.total AS grand_total 
+          ( tod.tax_type = 'pb1', tod.tax_amount * (head.qty * tod.qty), 0 ) AS pb1_amount,
+          tod.total * (head.qty * tod.qty) AS grand_total 
         FROM
           tr_order_detail_package tod
+          JOIN tr_order_detail head ON head.ulid = tod.tr_order_detail_ulid
           JOIN mr_item_conv mic ON mic.id = tod.menu_id
           JOIN mr_item mi ON mi.id = mic.item_id 
         WHERE
@@ -2667,6 +2673,8 @@ class DayShiftServices
       $sales_by_category_item = [];
       if (count($list_ordernumber->paid) > 0) {
 
+        // sales_by_menu: qty package = qty menu x qty package (tersimpan per porsi); kolom total per satuan,
+        // jadi dikali qty (2026-12-03).
         $sales_by_menu = DB::select("
       SELECT
         gabungan.menu_name,
@@ -2687,7 +2695,7 @@ class DayShiftServices
           ( tod.tax_type = 'vat', tod.tax_amount * tod.qty, 0 ) AS vat_amount,
         IF
           ( tod.tax_type = 'pb1', tod.tax_amount * tod.qty, 0 ) AS pb1_amount,
-          tod.total AS grand_total 
+          tod.total * tod.qty AS grand_total 
         FROM
           tr_order_detail tod
           JOIN mr_item_conv mic ON mic.id = tod.menu_id
@@ -2697,16 +2705,17 @@ class DayShiftServices
           AND tod.cancel_at IS NULL UNION ALL
         SELECT
           mi.NAME AS menu_name,
-          tod.qty,
-          ( (CASE WHEN tod.flag_inclusive_tax = 1 THEN tod.price_pos / (1 + tod.tax_rate/100) ELSE tod.price_pos END) * tod.qty ) AS sub_total,
-          ( tod.discount_amount * tod.qty ) AS discount_amount,
+          (head.qty * tod.qty) AS qty,
+          ( (CASE WHEN tod.flag_inclusive_tax = 1 THEN tod.price_pos / (1 + tod.tax_rate/100) ELSE tod.price_pos END) * (head.qty * tod.qty) ) AS sub_total,
+          ( tod.discount_amount * (head.qty * tod.qty) ) AS discount_amount,
         IF
-          ( tod.tax_type = 'vat', tod.tax_amount * tod.qty, 0 ) AS vat_amount,
+          ( tod.tax_type = 'vat', tod.tax_amount * (head.qty * tod.qty), 0 ) AS vat_amount,
         IF
-          ( tod.tax_type = 'pb1', tod.tax_amount * tod.qty, 0 ) AS pb1_amount,
-          tod.total AS grand_total 
+          ( tod.tax_type = 'pb1', tod.tax_amount * (head.qty * tod.qty), 0 ) AS pb1_amount,
+          tod.total * (head.qty * tod.qty) AS grand_total 
         FROM
           tr_order_detail_package tod
+          JOIN tr_order_detail head ON head.ulid = tod.tr_order_detail_ulid
           JOIN mr_item_conv mic ON mic.id = tod.menu_id
           JOIN mr_item mi ON mi.id = mic.item_id 
         WHERE
@@ -3194,6 +3203,8 @@ class DayShiftServices
       $sales_by_category_item = [];
       if (count($list_ordernumber->paid) > 0) {
 
+        // sales_by_menu: qty package = qty menu x qty package (tersimpan per porsi); kolom total per satuan,
+        // jadi dikali qty (2026-12-03).
         $sales_by_menu = DB::select("
       SELECT
         gabungan.menu_name,
@@ -3214,7 +3225,7 @@ class DayShiftServices
           ( tod.tax_type = 'vat', tod.tax_amount * tod.qty, 0 ) AS vat_amount,
         IF
           ( tod.tax_type = 'pb1', tod.tax_amount * tod.qty, 0 ) AS pb1_amount,
-          tod.total AS grand_total 
+          tod.total * tod.qty AS grand_total 
         FROM
           tr_order_detail tod
           JOIN mr_item_conv mic ON mic.id = tod.menu_id
@@ -3224,16 +3235,17 @@ class DayShiftServices
           AND tod.cancel_at IS NULL UNION ALL
         SELECT
           mi.NAME AS menu_name,
-          tod.qty,
-          ( (CASE WHEN tod.flag_inclusive_tax = 1 THEN tod.price_pos / (1 + tod.tax_rate/100) ELSE tod.price_pos END) * tod.qty ) AS sub_total,
-          ( tod.discount_amount * tod.qty ) AS discount_amount,
+          (head.qty * tod.qty) AS qty,
+          ( (CASE WHEN tod.flag_inclusive_tax = 1 THEN tod.price_pos / (1 + tod.tax_rate/100) ELSE tod.price_pos END) * (head.qty * tod.qty) ) AS sub_total,
+          ( tod.discount_amount * (head.qty * tod.qty) ) AS discount_amount,
         IF
-          ( tod.tax_type = 'vat', tod.tax_amount * tod.qty, 0 ) AS vat_amount,
+          ( tod.tax_type = 'vat', tod.tax_amount * (head.qty * tod.qty), 0 ) AS vat_amount,
         IF
-          ( tod.tax_type = 'pb1', tod.tax_amount * tod.qty, 0 ) AS pb1_amount,
-          tod.total AS grand_total 
+          ( tod.tax_type = 'pb1', tod.tax_amount * (head.qty * tod.qty), 0 ) AS pb1_amount,
+          tod.total * (head.qty * tod.qty) AS grand_total 
         FROM
           tr_order_detail_package tod
+          JOIN tr_order_detail head ON head.ulid = tod.tr_order_detail_ulid
           JOIN mr_item_conv mic ON mic.id = tod.menu_id
           JOIN mr_item mi ON mi.id = mic.item_id 
         WHERE

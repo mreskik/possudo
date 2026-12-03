@@ -1287,7 +1287,7 @@ class PrintServices
         $displayItemPrice = $itemmenu->qty * $itemmenu->net_price * (1 + $itemmenu->tax_rate / 100);
         $displaySubtotal += $displayItemPrice;
         $print->text(self::threeline($itemmenu->qty, $itemmenu->menu_name, number_format($displayItemPrice, 0, ',', '.'), $charPerLine));
-        $totalItemDiscount = $itemmenu->discount_amount;
+        $totalItemDiscount = $itemmenu->qty * $itemmenu->discount_amount; // discount_amount per satuan
 
         $listpackagedetail = DB::select("
         SELECT
@@ -1304,8 +1304,9 @@ class PrintServices
           if (count($listpackagedetail) > 0) {
             $displayPackagePrice = $itemmenu->qty * $itempackage->qty * $itempackage->net_price * (1 + $itempackage->tax_rate / 100);
             $displaySubtotal += $displayPackagePrice;
-            $print->text(self::threeline("", " " . $itempackage->qty . " " . $itempackage->menu_name, number_format($displayPackagePrice, 0, ',', '.'), $charPerLine));
-            $totalItemDiscount += $itempackage->discount_amount;
+            // qty yang dicetak = total terjual (qty menu x qty package per porsi), selaras dengan harganya.
+            $print->text(self::threeline("", " " . ($itemmenu->qty * $itempackage->qty) . " " . $itempackage->menu_name, number_format($displayPackagePrice, 0, ',', '.'), $charPerLine));
+            $totalItemDiscount += $itemmenu->qty * $itempackage->qty * $itempackage->discount_amount;
 
             if ($itempackage->notes != null || $itempackage->notes != '') {
               $print->text(self::threeline("", " *" . $itempackage->notes, '', $charPerLine));
@@ -1683,7 +1684,7 @@ class PrintServices
         $displayItemPrice = $itemmenu->qty * $itemmenu->net_price * (1 + $itemmenu->tax_rate / 100);
         $displaySubtotal += $displayItemPrice;
         $print->text(self::threeline($itemmenu->qty, $itemmenu->menu_name, number_format($displayItemPrice, 0, ',', '.'), $charPerLine));
-        $totalItemDiscount = $itemmenu->discount_amount;
+        $totalItemDiscount = $itemmenu->qty * $itemmenu->discount_amount; // discount_amount per satuan
         $listpackagedetail = DB::select("
         SELECT
           trod.*,
@@ -1700,8 +1701,9 @@ class PrintServices
           if (count($listpackagedetail) > 0) {
             $displayPackagePrice = $itemmenu->qty * $itempackage->qty * $itempackage->net_price * (1 + $itempackage->tax_rate / 100);
             $displaySubtotal += $displayPackagePrice;
-            $print->text(self::threeline("", " " . $itempackage->qty . " " . $itempackage->menu_name, number_format($displayPackagePrice, 0, ',', '.'), $charPerLine));
-            $totalItemDiscount += $itempackage->discount_amount;
+            // qty yang dicetak = total terjual (qty menu x qty package per porsi), selaras dengan harganya.
+            $print->text(self::threeline("", " " . ($itemmenu->qty * $itempackage->qty) . " " . $itempackage->menu_name, number_format($displayPackagePrice, 0, ',', '.'), $charPerLine));
+            $totalItemDiscount += $itemmenu->qty * $itempackage->qty * $itempackage->discount_amount;
 
             if ($itempackage->notes != null || $itempackage->notes != '') {
               $print->text(self::threeline("", " *" . $itempackage->notes, '', $charPerLine));
